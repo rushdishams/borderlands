@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Borderlands</title>
+<meta name="description" content="A two-player map game. Claim lands on a new island every time, and never share a border with your rival. Play on one device, two devices or against the computer.">
+<meta name="theme-color" content="#17505c"><link rel="icon" href="icon.svg">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700&family=Almendra:wght@700&display=swap">
+<style>
+/* An old sea map: teal water to every edge, a parchment island, ink borders. One look in both themes. */
+:root{color-scheme:dark;--sea:#17505c;--deep:#0e3a44;--line:#6fa6a8;--ink:#fbf3dc;--soft:#c4dcd6;--sand:#f3e3b8;--dark:#2f2216;--p0:#cc3431;--p1:#2c64c8}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--sea);color:var(--ink);font:500 17px/1.45 "Alegreya Sans",Candara,"Trebuchet MS",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2{font-family:Almendra,"Alegreya Sans",serif;font-weight:700;line-height:1.05;margin:0}p,fieldset{margin:0;padding:0;border:0}
+button,input{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation}[hidden]{display:none!important}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+main{min-height:100%;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(290px,1fr);gap:clamp(20px,4vw,60px);align-items:center;max-width:1240px;margin:auto;padding:calc(16px + env(safe-area-inset-top,0px)) max(16px,4vw,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,4vw,env(safe-area-inset-left,0px))}
+#map{display:block;width:100%;height:min(92vh,960px);overflow:visible;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.land{cursor:pointer;stroke:#5a4126;stroke-width:3.5;stroke-linejoin:round;transition:fill .25s}.land:focus{outline:none}.land.off{cursor:default}
+.mark{pointer-events:none}.wild{fill:none;stroke:#a88954;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.badge{fill:#fffaf0;stroke:#2f2216;stroke-width:1.8;stroke-linejoin:round}
+.pop{animation:pop .4s cubic-bezier(.2,1.5,.5,1)}@keyframes pop{from{transform:scale(0)}}
+#hl,#last,#bad path{fill:none;stroke:#fff;stroke-width:5;stroke-linejoin:round;pointer-events:none}#last{stroke-width:3;stroke-dasharray:7 6}
+#bad path{animation:blink .3s 4 alternate}@keyframes blink{to{opacity:.15}}
+.ship g{fill:#e9d9b4;stroke:var(--dark);stroke-width:2;stroke-linejoin:round}.ship.on g{animation:bob 1.3s infinite alternate ease-in-out}@keyframes bob{from{transform:rotate(-5deg)}to{transform:translateY(-5px) rotate(5deg)}}
+.sealine{fill:none;stroke:var(--line);stroke-width:2;stroke-linecap:round;opacity:.65}
+#side{display:grid;gap:16px;align-content:center}h1{font-size:clamp(40px,5.2vw,60px)}h2{font-size:clamp(32px,4vw,44px)}
+#side p{color:var(--soft);max-width:46ch}.stage{display:grid;gap:16px}
+legend{padding:0;margin-bottom:6px;font-weight:700}
+.seg{display:flex;gap:4px;background:var(--deep);border-radius:12px;padding:4px}.seg button{flex:1;min-height:44px;border:0;border-radius:9px;background:none;padding:4px 6px;line-height:1.15}
+.seg [aria-pressed=true]{background:var(--sand);color:var(--dark);font-weight:700}
+.cols{display:flex;gap:6px;flex-wrap:wrap}.cols button{width:44px;height:44px;border:3px solid var(--deep);border-radius:50%;background:var(--c);padding:0}
+.cols [aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}.cols button:disabled{opacity:.25;cursor:default}
+.row,#join{display:flex;gap:10px;flex-wrap:wrap}
+.btn{min-height:50px;padding:8px 18px;border-radius:12px;border:2px solid var(--line);background:none;font-weight:700}.btn:disabled{opacity:.45;cursor:default}
+.go{background:var(--sand);border-color:var(--sand);color:var(--dark);flex:1 1 170px}
+#join input{flex:1 1 150px;min-height:50px;border-radius:12px;border:2px solid var(--line);background:var(--deep);padding:6px 14px;text-transform:uppercase}#join input::placeholder{color:var(--soft);opacity:1}
+#side #link{color:var(--dark);background:var(--sand);padding:10px 14px;border-radius:12px;max-width:none}
+#side #code{font:700 clamp(38px,6vw,54px)/1 Almendra,serif;color:var(--ink)}
+#toss{perspective:700px;text-align:center}#toss p{margin:auto;min-height:1.5em}
+#coin{width:150px;height:150px;margin:8px auto;position:relative;transform-style:preserve-3d;transition:transform 2s cubic-bezier(.2,.7,.2,1)}
+#coin svg{position:absolute;inset:0;width:100%;height:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden}#coin svg+svg{transform:rotateY(180deg)}
+#who{display:grid;gap:10px}.pl{display:grid;grid-template-columns:44px 1fr auto;gap:0 12px;align-items:center;padding:10px 14px;border-radius:14px;background:var(--deep)}
+.pl:not(.on){opacity:.65}.pl.on{box-shadow:0 0 0 3px var(--ink)}.pl svg{width:44px;height:44px;grid-row:span 2}.pl b{font-size:20px;line-height:1.15}.pl small{font-size:15px;color:var(--soft);grid-column:2/-1}.pl span{font-size:15px;color:var(--soft)}
+#msg{min-height:3em}label{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}label input{width:20px;height:20px;accent-color:#f3e3b8}
+@media(max-width:639px){main{grid-template-columns:minmax(0,1fr);gap:8px;align-items:start}#map{height:min(58vh,128vw)}#side{gap:12px}h1{font-size:38px}[data-screen=play] h1,[data-screen=toss] h1{display:none}
+  #who{grid-template-columns:1fr 1fr;gap:8px}.pl{grid-template-columns:32px 1fr;padding:8px 10px}.pl svg{width:32px;height:32px}.pl b{font-size:17px}.pl span,.pl small{grid-column:1/-1;font-size:14px}#msg{min-height:0}.stage{gap:12px}
+  [data-screen=wait] #map{height:34vh}#coin{width:120px;height:120px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<main>
+<svg id="map" viewBox="-62 -48 524 660" role="group" aria-label="Map of the island">
+  <path class="coast" fill="#1f6370" stroke="#1f6370" stroke-width="96" stroke-linejoin="round"/>
+  <path class="coast" fill="none" stroke="#2f7b85" stroke-width="66" stroke-linejoin="round"/>
+  <path class="coast" fill="none" stroke="#4a979b" stroke-width="38" stroke-linejoin="round"/>
+  <path class="coast" fill="none" stroke="#8cc3ba" stroke-width="18" stroke-linejoin="round"/>
+  <g class="sealine" aria-hidden="true"><path d="M-52 40q8-8 16 0t16 0M-44 54q8-8 16 0M424 470q8-8 16 0t16 0M432 484q8-8 16 0M-50 470q8-8 16 0t16 0"/></g>
+  <g transform="translate(418 8)" aria-hidden="true"><circle r="27" fill="none" stroke="#f3e3b8" stroke-width="2"/><path d="M0-40L8-8L40 0L8 8L0 40L-8 8L-40 0L-8-8Z" fill="#f3e3b8" stroke="#2f2216" stroke-width="1.5"/><path d="M0-40L8-8L0 0ZM40 0L8 8L0 0ZM0 40L-8 8L0 0ZM-40 0L-8-8L0 0Z" fill="#2f2216"/></g>
+  <g transform="translate(-22 578)" class="ship" aria-hidden="true"><g><path d="M-26 6H26L18 22H-18Z"/><path d="M0 6V-34"/><path d="M-2-30Q-26-16-22 0H-2ZM3-26Q22-14 20 0H3Z" style="fill:var(--p0)"/></g></g>
+  <g transform="translate(422 578)" class="ship" aria-hidden="true"><g><path d="M-26 6H26L18 22H-18Z"/><path d="M0 6V-34"/><path d="M2-30Q26-16 22 0H2ZM-3-26Q-22-14-20 0H-3Z" style="fill:var(--p1)"/></g></g>
+  <path class="coast" fill="#5a4126" stroke="#5a4126" stroke-width="7" stroke-linejoin="round"/>
+  <g id="lands"></g><path id="last"/><path id="hl"/><g id="bad"></g>
+</svg>
+<section id="side">
+  <h1 id="name">Borderlands</h1>
+  <p id="link" role="status" hidden></p>
+
+  <div class="stage" id="setup">
+    <fieldset id="f-rule"><legend>Which game?</legend><div class="seg" id="o-rule"></div></fieldset>
+    <p id="rules"></p>
+    <fieldset id="f-mode"><legend>Play with</legend><div class="seg" id="o-mode"></div></fieldset>
+    <fieldset id="f-level"><legend>Computer level</legend><div class="seg" id="o-level"></div></fieldset>
+    <fieldset id="f-c0"><legend id="l0"></legend><div class="cols" id="c0"></div></fieldset>
+    <fieldset id="f-c1"><legend id="l1"></legend><div class="cols" id="c1"></div></fieldset>
+    <fieldset id="f-size"><legend>Island size</legend><div class="seg" id="o-size"></div></fieldset>
+    <div class="row"><button class="btn go" id="go"></button><button class="btn" id="shuf">New island</button><button class="btn" id="quit0">Leave game</button></div>
+    <button class="btn" id="resume">Carry on your last game</button>
+    <form id="join"><input id="jcode" aria-label="Game code" placeholder="Friend's code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="14"><button class="btn">Join</button></form>
+  </div>
+
+  <div class="stage" id="wait" hidden>
+    <div id="mine"><p>Your game code</p><p id="code"></p></div>
+    <p id="wsay" role="status"></p>
+    <div class="row"><button class="btn go" id="share">Send invite link</button><button class="btn" id="cancel">Cancel</button></div>
+  </div>
+
+  <div class="stage" id="toss" hidden>
+    <div id="coin"></div><h2 id="tossT" role="status"></h2><p id="tossP"></p>
+    <button class="btn go" id="start">Start the game</button>
+  </div>
+
+  <div class="stage" id="play" hidden>
+    <h2 id="turn" role="status"></h2>
+    <div id="who"></div>
+    <p id="msg" role="status"></p>
+    <div class="row"><button class="btn go" id="again">Play again</button><button class="btn" id="chg">Change game</button><button class="btn" id="undo">Undo</button><button class="btn" id="quit"></button></div>
+    <div class="row"><label><input type="checkbox" id="hint"> Dim blocked lands</label><label><input type="checkbox" id="snd"> Sound</label></div>
+  </div>
+</section>
+</main>
+<script src="island.js?v=1"></script><script src="online.js?v=1"></script><script src="game.js?v=1"></script>
+</body></html>
