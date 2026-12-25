@@ -89,4 +89,5 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 addEventListener('pageshow',e=>{if(e.persisted)back()});addEventListener('online',back);
 // after a reload in the same tab, go straight back in
 o.back=()=>{const v=tab.get(LIVE);if(v==='host'&&o.saved())return o.resume(),true;if(tidy(v))return o.join(v),true;return false};
+o.mine=c=>{const r=tab.get(LIVE)==='host'&&o.saved();return !!r&&r.code===c};
 o.tidy=tidy;return o})();

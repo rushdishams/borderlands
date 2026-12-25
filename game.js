@@ -1,5 +1,5 @@
 // Screens, drawing and touch. The island, rules and computer player live in island.js, the device link in online.js.
-const $=i=>document.getElementById(i),VER=1;
+const $=i=>document.getElementById(i),VER=2;
 const COL={Red:'#cc3431',Blue:'#2c64c8',Gold:'#e8a01c',Purple:'#7d3fae',Green:'#2f8a4c',Pink:'#e0609a'};
 const OPT={rule:[['main','Borderlands'],['reverse','Reverse']],mode:[['two','Same device'],['cpu','Computer'],['net','Two devices']],level:[['easy','Easy'],['medium','Medium'],['hard','Hard']],size:[['small','Small'],['medium','Medium'],['large','Large']]};
 const disk={get(n){try{return JSON.parse(localStorage.getItem(n))}catch{return null}},set(n,v){try{localStorage.setItem(n,JSON.stringify(v))}catch{}}};
@@ -193,7 +193,8 @@ P.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefau
 /* ---------- opening the page ---------- */
 {const s=disk.get('borderlands-game'),g=read(s),invite=Online.tidy(location.hash);
 newIsland();
-if(invite){history.replaceState(null,'',location.pathname+location.search);joinGame(invite)}
+if(invite)history.replaceState(null,'',location.pathname+location.search);
+if(invite&&!Online.mine(invite))joinGame(invite); // a host who opens their own link just carries on hosting
 else if(!Online.back()&&g&&g.phase==='play'&&g.mode!=='net'&&g.hist.length){G=g;if(okOpt('level',s.level))pref.level=s.level;build();bot()}
 draw()}
 addEventListener('hashchange',()=>{if(Online.tidy(location.hash))location.reload()});
